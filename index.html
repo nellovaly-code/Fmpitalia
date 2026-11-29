@@ -69,7 +69,8 @@ input.respLinkIn{background:#2A2A2A;border:1px solid #444;border-radius:10px;pad
 #printView{display:none;background:#fff;color:#000;padding:20px;border-radius:12px}
 #printView h1{font-size:24px;margin:0;color:#000} #printView h2{font-size:18px;color:#000;border-bottom:2px solid #000;padding-bottom:6px;margin-top:22px} #printView h3{font-size:15px;color:#000;margin:14px 0 6px} #printView table{color:#000;font-size:13px} #printView th,#printView td{border-bottom:1px solid #ddd;color:#000;padding:8px 6px;text-align:left}
 @media print{body{background:#fff;color:#000;padding:0}body *{visibility:hidden}#printView,#printView *{visibility:visible}#printView{display:block;position:absolute;top:0;left:0;right:0}.top,.seasonBanner,.switch,.tabs,#pPiloti,#pCostr,#pPen,#pAdmin,#toast,#overlay,#editor{display:none!important}}
-</style><style id="fmpCenterNames">.row .bigName,.teambox .bigName{position:static !important;transform:none !important;width:auto !important;max-width:none !important;flex:1 1 0 !important;text-align:center !important;display:flex !important;justify-content:center !important;align-items:center !important;margin-left:0 !important;margin-right:0 !important;}.bigName.penName{text-align:center !important;display:flex !important;justify-content:center !important;} .row,.teambox{position:relative;} .row .bigName,.teambox .bigName{flex:1 1 0;} body{padding-bottom:110px;} #pPiloti,#pCostr,#pPen,#pAdmin{padding-bottom:100px;}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
+</style><style id="fmpCenterNames">.row .bigName,.teambox .bigName{position:static !important;transform:none !important;width:auto !important;max-width:none !important;flex:1 1 0 !important;text-align:center !important;display:flex !important;justify-content:center !important;align-items:center !important;margin-left:0 !important;margin-right:0 !important;}.bigName.penName{text-align:center !important;display:flex !important;justify-content:center !important;} .row,.teambox{position:relative;} .row .bigName,.teambox .bigName{flex:1 1 0;} body{padding-bottom:110px;} #pPiloti,#pCostr,#pPen,#pAdmin{padding-bottom:100px;}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script></head><body>
 <div id="toast">AGGIUNTO - SALVATO</div><div id="overlay" onclick="sel='';render()"></div><div id="editor"></div>
 <div id="printView"></div>
 <div class="top"><div class="logo" id="logoBox">FMP</div><div style="font-weight:900;font-size:19px;flex:1">FULL MANUAL PLAYERS</div></div>
@@ -83,7 +84,12 @@ var newTeamColor='#FF1A1A';var camp='F1MP',appLogo='',AO='',tGP='',tT='',tTN='',
 var penShowNomi=true, penShowLoghi=true;
 var pointsTable=[100,80,60,50,40,30,25,20,15,10,8,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
 var gpResults={F1MP:{},F2MP:{}};var fotoGP='',fotoCamp='F1MP',fotoRows=[],fotoPhoto='',fotoNPiloti=22,viewGP='GENERALE';
-function ptsForPos(pos){var v=pointsTable[pos-1];return (v==null?0:v);}
+function ptsForPos(pos){
+  // SEMPRE la TUA tabella personalizzata (ptsTable), non quella vecchia pointsTable
+  var tbl = (typeof ptsTable!=='undefined' && ptsTable && ptsTable.length) ? ptsTable : pointsTable;
+  var v = tbl[pos-1];
+  return (v==null?0:v);
+}
 function saveFotoData(){try{localStorage.setItem('fmp_foto',JSON.stringify({pointsTable:pointsTable,gpResults:gpResults}));}catch(e){}}
 function loadFotoData(){try{var s=localStorage.getItem('fmp_foto');if(!s)return;var o=JSON.parse(s);if(o.pointsTable)pointsTable=o.pointsTable;if(o.gpResults)gpResults=o.gpResults;}catch(e){}}
 loadFotoData();
@@ -234,7 +240,7 @@ function ensureIds(){for(var cc in data){for(var i=0;i<data[cc].length;i++){var 
 function pid(p){if(p.id)return p.id;return p.c}
 function findPilotById(id){for(var cc in data){for(var i=0;i<data[cc].length;i++){if(data[cc][i].id==id)return data[cc][i]}for(var j=0;j<data[cc].length;j++){if(data[cc][j].c==id)return data[cc][j]}}return null}
 function toast(){var t=document.getElementById('toast');t.style.display='block';setTimeout(function(){t.style.display='none'},1800)}
-function getAll(){return [camp,appLogo,data,teams,tC,tL,gps,pen,icP,icC,icPe,icA,seasonYear,bLogo1,bLogo2,adminPass,ptsTable,archives,tNC,logoZoomP,logoZoomC,responsi,tCar,tMode,penShowNomi,penShowLoghi,pointsTable,gpResults,viewGP]}
+function getAll(){return [camp,appLogo,data,teams,tC,tL,gps,pen,icP,icC,icPe,icA,seasonYear,bLogo1,bLogo2,adminPass,ptsTable,archives,tNC,logoZoomP,logoZoomC,responsi,tCar,tMode,penShowNomi,penShowLoghi,pointsTable,gpResults,viewGP,teamExtraPts]}
 function compImg(src,maxW,q,cb){try{if(!src){cb(src);return}var isPng=(src.indexOf('data:image/png')===0);if(!isPng && src.length<200000){cb(src);return}if(isPng && src.length<800000){cb(src);return}var im=new Image();im.onload=function(){try{var w=im.width,h=im.height;if(w>maxW){h=Math.round(h*maxW/w);w=maxW}var cv=document.createElement('canvas');cv.width=w;cv.height=h;var cx=cv.getContext('2d');cx.drawImage(im,0,0,w,h);if(isPng){cb(cv.toDataURL('image/png'))}else{cb(cv.toDataURL('image/jpeg',q))}}catch(e){cb(src)}};im.onerror=function(){cb(src)};im.src=src}catch(e){cb(src)}}
 function compFile(f,maxW,q,cb){var r=new FileReader();r.onload=function(x){compImg(x.target.result,maxW,q,cb)};r.readAsDataURL(f)}
 function togliBianco(durl,cb){ try{ var im=new Image(); im.onload=function(){ try{ var cv=document.createElement('canvas'); cv.width=im.width; cv.height=im.height; var cx=cv.getContext('2d'); cx.drawImage(im,0,0); var d=cx.getImageData(0,0,cv.width,cv.height); var px=d.data; for(var i=0;i<px.length;i+=4){ if(px[i]>240 && px[i+1]>240 && px[i+2]>240){ px[i+3]=0; } } cx.putImageData(d,0,0); cb(cv.toDataURL('image/png')); }catch(e){ cb(durl); } }; im.onerror=function(){ cb(durl); }; im.src=durl; }catch(e){ cb(durl); } }
@@ -243,7 +249,7 @@ function setMode(btn,mode){var c=btn.getAttribute('data-code');if(!tMode)tMode={
 function save(){try{var s=JSON.stringify(getAll());localStorage.setItem('fmp',s);try{var _isDummy=(data&&data.F1MP&&data.F1MP[0]&&data.F1MP[0].n=='Max V.');if(!_isDummy||fbFirstLoadDone){localStorage.setItem('fmp_time',String(Date.now()))}}catch(e){}try{localStorage.setItem('fmp_backup',s)}catch(e){}return true}catch(e){return false}}
 function doSave(){try{if((String(location.hostname||'').indexOf('netlify')!=-1||String(location.hostname||'').indexOf('pages.dev')!=-1||String(location.hostname||'').indexOf('vercel')!=-1||String(location.hostname||'').indexOf('github.io')!=-1)){alert('QUESTO LINK E SOLO PER GUARDARE.\nSalva solo dalla tua app CodeAssist.');return;}}catch(e){}if(save()){sbSave(true);toast();render();return}shrinkAll(function(){if(save()){toast();alert('SALVATO - ho ridotto da solo le foto troppo grandi, ora entra tutto.')}else{alert('ANCORA NON SALVATO - togli UNA foto e ripremi SALVA - SYNC. Non ho cancellato niente.')}render()})}
 function load(){try{var raw=localStorage.getItem('fmp');if(!raw){raw=localStorage.getItem('fmp_backup')}var o=JSON.parse(raw);if(!o)return;applyData(o)}catch(e){}}
-function applyData(o){camp=o[0];appLogo=o[1];data=o[2];teams=o[3];tC=o[4];tL=o[5];gps=o[6];pen=o[7]||{};icP=o[8]||'';icC=o[9]||'';icPe=o[10]||'';icA=o[11]||'';if(o[12])seasonYear=o[12];if(o[13])bLogo1=o[13];if(o[14])bLogo2=o[14];if(o[15])adminPass=o[15];if(o[16])ptsTable=o[16];if(o[17])archives=o[17];if(o[18])tNC=o[18];if(o[19])logoZoomP=o[19];if(o[20])logoZoomC=o[20];if(o[21])responsi=o[21];if(o[22])tCar=o[22];if(!tCar)tCar={};if(o[23])tMode=o[23];if(!tMode)tMode={};if(typeof o[24]!=='undefined')penShowNomi=o[24];if(typeof o[25]!=='undefined')penShowLoghi=o[25];if(o[26])pointsTable=o[26];if(o[27])gpResults=o[27];if(typeof o[28]!=='undefined')viewGP=o[28];for(var _mk in tMode){if(tMode[_mk]=='logo')tMode[_mk]='text'}if(!responsi.F1MP)responsi.F1MP=[];if(!responsi.F2MP)responsi.F2MP=[];while(ptsTable.length<30)ptsTable.push(0);ensureIds();fixFlags()}
+function applyData(o){camp=o[0];appLogo=o[1];data=o[2];teams=o[3];tC=o[4];tL=o[5];gps=o[6];pen=o[7]||{};icP=o[8]||'';icC=o[9]||'';icPe=o[10]||'';icA=o[11]||'';if(o[12])seasonYear=o[12];if(o[13])bLogo1=o[13];if(o[14])bLogo2=o[14];if(o[15])adminPass=o[15];if(o[16])ptsTable=o[16];if(o[17])archives=o[17];if(o[18])tNC=o[18];if(o[19])logoZoomP=o[19];if(o[20])logoZoomC=o[20];if(o[21])responsi=o[21];if(o[22])tCar=o[22];if(!tCar)tCar={};if(o[23])tMode=o[23];if(!tMode)tMode={};if(typeof o[24]!=='undefined')penShowNomi=o[24];if(typeof o[25]!=='undefined')penShowLoghi=o[25];if(o[26])pointsTable=o[26];if(o[27])gpResults=o[27];if(typeof o[28]!=='undefined')viewGP=o[28];if(o[29])teamExtraPts=o[29];if(!teamExtraPts.F1MP)teamExtraPts.F1MP={};if(!teamExtraPts.F2MP)teamExtraPts.F2MP={};for(var _mk in tMode){if(tMode[_mk]=='logo')tMode[_mk]='text'}if(!responsi.F1MP)responsi.F1MP=[];if(!responsi.F2MP)responsi.F2MP=[];while(ptsTable.length<30)ptsTable.push(0);ensureIds();fixFlags()}
 load();ensureIds();fixFlags();if(!responsi.F1MP)responsi.F1MP=[];if(!responsi.F2MP)responsi.F2MP=[];
 function setCamp(c){camp=c;sel='';showResp=false;showRespForm=false;var b1=document.getElementById('b1'),b2=document.getElementById('b2');if(c=='F1MP'){b1.style.background='#FF1A1A';b1.style.color='#fff';b2.style.background='transparent';b2.style.color='#aaa'}else{b2.style.background='#29B6F6';b2.style.color='#fff';b1.style.background='transparent';b1.style.color='#aaa'}render()}
 function show(t){tab=t;sel='';showResp=false;showRespForm=false;document.getElementById('tPiloti').className=t=='Piloti'?'on':'';document.getElementById('tCostr').className=t=='Costr'?'on':'';document.getElementById('tPen').className=t=='Pen'?'on':'';document.getElementById('tAdmin').className=t=='Admin'?'on':'';render()}
@@ -343,7 +349,7 @@ function doCopy(){var el=document.getElementById('expBox');if(!el||!el.value){al
 function doImport(){var txt=expText||'';if(txt.indexOf('FMP-STAGIONE-')==0){txt=txt.substring(txt.indexOf('|')+1)}txt=txt.trim();if(txt.length<10){alert('Incolla prima la stringa che ti ha mandato il tuo amico');return}try{var o=JSON.parse(txt);if(!o||!o[2]){alert('Stringa non valida');return}if(!confirm('Sei sicuro? Questo sostituisce TUTTA la tua stagione con quella della stringa.'))return;applyData(o);AO='';render();toast()}catch(e){alert('Stringa non valida - controlla che sia copiata tutta, dall inizio alla fine')}}
 function sorted(c){var l=data[c].slice(0);l.sort(function(a,b){return b.p-a.p});return l}
 
-function exportPDF(){var h='<h1>FULL MANUAL PLAYERS</h1><p><b>STAGIONE '+seasonYear+'</b> - File completo - Generato il '+new Date().toLocaleDateString()+'</p>';var camps=['F1MP','F2MP'];for(var ci=0;ci<camps.length;ci++){var cc=camps[ci];var list=sorted(cc);h+='<h2>CLASSIFICA PILOTI - '+cc+' - '+seasonYear+'</h2><table><tr><th>POS</th><th>PILOTA</th><th>CODICE</th><th>TEAM</th><th>PUNTI</th></tr>';for(var i=0;i<list.length;i++){h+='<tr><td>'+(i+1)+'</td><td>'+list[i].n+'</td><td>'+list[i].c+'</td><td>'+(teams[list[i].t]||list[i].t)+'</td><td><b>'+list[i].p+'</b></td></tr>'}h+='</table>';var ct={};for(var j=0;j<list.length;j++){if(!ct[list[j].t])ct[list[j].t]=0;ct[list[j].t]+=list[j].p}var keys=Object.keys(ct);keys.sort(function(a,b){return ct[b]-ct[a]});h+='<h3>CLASSIFICA COSTRUTTORI - '+cc+'</h3><table><tr><th>POS</th><th>SCUDERIA</th><th>PUNTI</th></tr>';for(var k=0;k<keys.length;k++){h+='<tr><td>'+(k+1)+'</td><td>'+(teams[keys[k]]||keys[k])+' ('+keys[k]+')</td><td><b>'+ct[keys[k]]+'</b></td></tr>'}h+='</table>';h+='<h3>PENALITA - '+cc+'</h3><table><tr><th>PILOTA</th>';for(var g=0;g<gps.length;g++)h+='<th>'+gps[g].c+'</th>';h+='</tr>';for(var r=0;r<list.length;r++){h+='<tr><td>'+list[r].c+'</td>';for(var gg=0;gg<gps.length;gg++){var pk=pid(list[r])+'_'+gps[gg].c;var oldk=list[r].c+'_'+gps[gg].c;var txt=penText(pk);if(txt=='-')txt=penText(oldk);h+='<td>'+txt+'</td>'}h+='</tr>'}h+='</table>';h+='<h3>RESPONSI - '+cc+'</h3>';var rr=responsi[cc]||[];if(!rr.length)h+='<p>Nessun responso</p>';for(var ri=0;ri<rr.length;ri++){var R=rr[ri];h+='<p><b>RESPONSO UFFICIALE - GP '+(R.gp||'SENZA GP')+'</b><br>DA PARTE DELLA DIREZIONE GARA<br><b>A TUTTI I TEAM</b><br>Piloti '+R.pilota+'<br>Team '+R.team+'<br>Investigazione '+R.inv+'<br>Spiegazione '+R.spieg+'<br>Sanzione '+R.sanz+'<br>Video / Link '+(R.links||[]).map(function(l){if(String(l).indexOf('data:')==0)return 'Video caricato dal telefono - vedilo in app';return '<a href="'+l+'">'+l+'</a>'}).join('<br>')+'</p>'}}h+='<h2>TABELLA PUNTI - UGUALE PER F1MP E F2MP</h2><table><tr><th>POSIZIONE</th><th>PUNTI</th></tr>';for(var pi=0;pi<ptsTable.length;pi++){h+='<tr><td>'+(pi+1)+'° posto</td><td>'+ptsTable[pi]+' pts</td></tr>'}h+='</table><h2>LEGGENDA PENALITA</h2><p>+1s = +1 secondo | -1 POS = penalita griglia | RP = Reprimenda | NO Q = No Qualifica | WR = Warning | NV = No Video</p>';if(archives.length){h+='<h2>ARCHIVIO STAGIONI</h2>';for(var ai=0;ai<archives.length;ai++){var ar=archives[ai];h+='<h3>Stagione '+ar.year+' - '+ar.date+'</h3>';for(var ac=0;ac<camps.length;ac++){var al=ar.data[camps[ac]].slice(0);al.sort(function(a,b){return b.p-a.p});h+='<p><b>'+camps[ac]+':</b> ';for(var av=0;av<al.length;av++){h+=(av+1)+'° '+al[av].n+' '+al[av].p+'pts; '}h+='</p>'}}}h+='<p style="font-size:11px;color:#666;margin-top:20px">FMP League Manager - FULL MANUAL PLAYERS</p>';document.getElementById('printView').innerHTML=h;document.getElementById('printView').style.display='block';setTimeout(function(){if(window.AndroidPrint&&window.AndroidPrint.print){window.AndroidPrint.print()}else{window.print()}setTimeout(function(){document.getElementById('printView').style.display='none'},1200)},200)}
+function exportPDF(){var h='<h1>FULL MANUAL PLAYERS</h1><p><b>STAGIONE '+seasonYear+'</b> - File completo - Generato il '+new Date().toLocaleDateString()+'</p>';var camps=['F1MP','F2MP'];for(var ci=0;ci<camps.length;ci++){var cc=camps[ci];var list=sorted(cc);h+='<h2>CLASSIFICA PILOTI - '+cc+' - '+seasonYear+'</h2><table><tr><th>POS</th><th>PILOTA</th><th>CODICE</th><th>TEAM</th><th>PUNTI</th></tr>';for(var i=0;i<list.length;i++){h+='<tr><td>'+(i+1)+'</td><td>'+list[i].n+'</td><td>'+list[i].c+'</td><td>'+(teams[list[i].t]||list[i].t)+'</td><td><b>'+list[i].p+'</b></td></tr>'}h+='</table>';var ct={};for(var j=0;j<list.length;j++){if(!ct[list[j].t])ct[list[j].t]=0;ct[list[j].t]+=list[j].p}var _ex=((typeof teamExtraPts!=='undefined'&&teamExtraPts)?(teamExtraPts[cc]||teamExtraPts[camp]||{}):{});for(var _ek in _ex){if(!ct[_ek])ct[_ek]=0;ct[_ek]+=_ex[_ek]}var keys=Object.keys(ct);keys.sort(function(a,b){return ct[b]-ct[a]});h+='<h3>CLASSIFICA COSTRUTTORI - '+cc+'</h3><table><tr><th>POS</th><th>SCUDERIA</th><th>PUNTI</th></tr>';for(var k=0;k<keys.length;k++){h+='<tr><td>'+(k+1)+'</td><td>'+(teams[keys[k]]||keys[k])+' ('+keys[k]+')</td><td><b>'+ct[keys[k]]+'</b></td></tr>'}h+='</table>';h+='<h3>PENALITA - '+cc+'</h3><table><tr><th>PILOTA</th>';for(var g=0;g<gps.length;g++)h+='<th>'+gps[g].c+'</th>';h+='</tr>';for(var r=0;r<list.length;r++){h+='<tr><td>'+list[r].c+'</td>';for(var gg=0;gg<gps.length;gg++){var pk=pid(list[r])+'_'+gps[gg].c;var oldk=list[r].c+'_'+gps[gg].c;var txt=penText(pk);if(txt=='-')txt=penText(oldk);h+='<td>'+txt+'</td>'}h+='</tr>'}h+='</table>';h+='<h3>RESPONSI - '+cc+'</h3>';var rr=responsi[cc]||[];if(!rr.length)h+='<p>Nessun responso</p>';for(var ri=0;ri<rr.length;ri++){var R=rr[ri];h+='<p><b>RESPONSO UFFICIALE - GP '+(R.gp||'SENZA GP')+'</b><br>DA PARTE DELLA DIREZIONE GARA<br><b>A TUTTI I TEAM</b><br>Piloti '+R.pilota+'<br>Team '+R.team+'<br>Investigazione '+R.inv+'<br>Spiegazione '+R.spieg+'<br>Sanzione '+R.sanz+'<br>Video / Link '+(R.links||[]).map(function(l){if(String(l).indexOf('data:')==0)return 'Video caricato dal telefono - vedilo in app';return '<a href="'+l+'">'+l+'</a>'}).join('<br>')+'</p>'}}h+='<h2>TABELLA PUNTI - UGUALE PER F1MP E F2MP</h2><table><tr><th>POSIZIONE</th><th>PUNTI</th></tr>';for(var pi=0;pi<ptsTable.length;pi++){h+='<tr><td>'+(pi+1)+'° posto</td><td>'+ptsTable[pi]+' pts</td></tr>'}h+='</table><h2>LEGGENDA PENALITA</h2><p>+1s = +1 secondo | -1 POS = penalita griglia | RP = Reprimenda | NO Q = No Qualifica | WR = Warning | NV = No Video</p>';if(archives.length){h+='<h2>ARCHIVIO STAGIONI</h2>';for(var ai=0;ai<archives.length;ai++){var ar=archives[ai];h+='<h3>Stagione '+ar.year+' - '+ar.date+'</h3>';for(var ac=0;ac<camps.length;ac++){var al=ar.data[camps[ac]].slice(0);al.sort(function(a,b){return b.p-a.p});h+='<p><b>'+camps[ac]+':</b> ';for(var av=0;av<al.length;av++){h+=(av+1)+'° '+al[av].n+' '+al[av].p+'pts; '}h+='</p>'}}}h+='<p style="font-size:11px;color:#666;margin-top:20px">FMP League Manager - FULL MANUAL PLAYERS</p>';document.getElementById('printView').innerHTML=h;document.getElementById('printView').style.display='block';setTimeout(function(){if(window.AndroidPrint&&window.AndroidPrint.print){window.AndroidPrint.print()}else{window.print()}setTimeout(function(){document.getElementById('printView').style.display='none'},1200)},200)}
 function openResp(){showResp=true;showRespForm=false;var _rr=responsi[camp]||[];if(_rr.length){var _last=_rr[_rr.length-1];if(_last&&_last.gp)filterGP=_last.gp;else filterGP='TUTTI';}else filterGP='TUTTI';render()}
 function backResp(){showResp=false;showRespForm=false;editResp=-1;render()}
 function newResp(){if(!adminOK){alert('Solo gli admin possono creare i responsi. Entra in ADMIN.');return}editResp=-1;rPilota='';rTeam='';rInv='';rSpieg='';rSanz='';rLink='';rLinks=[];rGP=(filterGP!='TUTTI'?filterGP:(gps.length?gps[0].c:''));showRespForm=true;render()}
@@ -371,11 +377,182 @@ function fitNames(){}
 /* ===== FOTO CLASSIFICA AUTOMATICA ===== */
 function openFoto(){AO='foto';fotoCamp=camp;fotoRows=[];fotoPhoto='';fotoGP='';render();}
 function fotoSetGP(v){fotoGP=v;render();}
-function fotoSetN(n){fotoNPiloti=parseInt(n)||22;render();}
-function fotoLoadPhoto(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(x){fotoPhoto=x.target.result;fotoRows=[];for(var i=0;i<fotoNPiloti;i++){fotoRows.push({pos:i+1,pilot:'',team:'',pts:ptsForPos(i+1),penSec:0,penPts:0,newPos:i+1});}render();};r.readAsDataURL(f);}
+function fotoSetN(n){fotoNPiloti=Math.max(2,Math.min(30,parseInt(n)||22));render();}
+function fotoCreaGriglia(){
+  fotoRows=[];
+  for(var i=0;i<fotoNPiloti;i++){ fotoRows.push({pos:i+1,pilot:'',team:'',pts:ptsForPos(i+1),penSec:0,penPts:0,newPos:i+1,rit:false}); }
+  render();
+  var st=document.getElementById('fotoOCRStatus'); if(st){ st.textContent='GRIGLIA CREATA - '+fotoNPiloti+' piloti vuoti. Riempila con la trascrizione, poi CONFIRM.'; st.style.display='block'; }
+}
+function fotoDelGP(){
+  if(!fotoGP){ alert('Scegli prima il GP da cancellare'); return; }
+  var ex = gpResults[fotoCamp] && gpResults[fotoCamp][fotoGP];
+  if(!ex){ alert('Nessuna classifica da cancellare per '+fotoGP); return; }
+  if(!confirm('CANCELLARE la classifica di '+fotoGP+' per '+fotoCamp+'? Toglie anche i punti di quel GP dai totali.')) return;
+  for(var o=0;o<ex.length;o++){ if(ex[o].onlyTeam && ex[o].team){ if(typeof teamExtraPts==='undefined')teamExtraPts={F1MP:{},F2MP:{}};if(!teamExtraPts[fotoCamp])teamExtraPts[fotoCamp]={}; teamExtraPts[fotoCamp][ex[o].team]=Math.max(0,(teamExtraPts[fotoCamp][ex[o].team]||0)-(ex[o].pts||0)); } else { for(var d=0;d<data[fotoCamp].length;d++){ if(data[fotoCamp][d].n===ex[o].pilot || data[fotoCamp][d].id===ex[o].pilotId){ data[fotoCamp][d].p=Math.max(0,(data[fotoCamp][d].p||0)-(ex[o].pts||0)); } } } }
+  delete gpResults[fotoCamp][fotoGP];
+  fotoRows=[]; render(); saveFotoData(); save();
+  alert('Classifica '+fotoGP+' cancellata. Punti tolti dai totali.');
+}
+function fotoNorm(s){return String(s||'').toUpperCase().replace(/@/g,'').replace(/[^A-Z0-9]/g,'');}
+function fotoVariants(n){
+  // Varianti per confusioni del lettore: 9<->S, 0<->O, 1<->I, 5<->S
+  var vars=[n];
+  var map={ 'S':'9', 'O':'0', 'I':'1' };
+  for(var k in map){
+    var v=n.split(k).join(map[k]);
+    if(v!==n) vars.push(v);
+  }
+  // BOCCA93 -> BOCCAS3: prova S->9 su tutta la stringa
+  vars.push(n.replace(/S/g,'9'));
+  vars.push(n.replace(/O/g,'0'));
+  return vars;
+}
+function fotoFindPilot(ocrName){
+  var n=fotoNorm(ocrName); if(!n) return null;
+  var list=data[fotoCamp]||[];
+  var best=null,bestScore=0;
+  var vars=fotoVariants(n);
+  for(var i=0;i<list.length;i++){
+    var cand=[list[i].n,list[i].c,list[i].id];
+    for(var j=0;j<cand.length;j++){
+      var cn=fotoNorm(cand[j]); if(!cn) continue;
+      for(var vv=0;vv<vars.length;vv++){
+        var nn=vars[vv];
+        var score=0;
+        if(cn===nn) score=100;
+        else if(cn.indexOf(nn)===0 && nn.length>=4) score=92;
+        else if(nn.indexOf(cn)===0 && cn.length>=4) score=92;
+        else if(cn.indexOf(nn)!==-1 && nn.length>=5) score=78;
+        else if(nn.indexOf(cn)!==-1 && cn.length>=5) score=78;
+        else {
+          var common=0; for(var k=0;k<Math.min(nn.length,cn.length);k++){ if(nn[k]===cn[k]) common++; else break; }
+          if(common>=5) score=50+common;
+          // Distanza: conta lettere diverse, se quasi uguale (es BOCCAS3 vs BOCCA93) dai punteggio alto
+          if(Math.abs(nn.length-cn.length)<=1){
+            var diff=0; for(var d=0;d<Math.min(nn.length,cn.length);d++){ if(nn[d]!==cn[d]) diff++; }
+            if(diff<=2 && Math.min(nn.length,cn.length)>=5) score=88-diff*5;
+          }
+        }
+        if(score>bestScore){bestScore=score;best=list[i];}
+      }
+    }
+  }
+  if(bestScore>=50) return best;
+  return null;
+}
+function fotoParseOCR(text){
+  var lines=String(text||'').split(/\n/);
+  var out=[]; var rit={};
+  for(var i=0;i<lines.length;i++){
+    var line=lines[i].trim(); if(!line) continue;
+    var isRit = /\bRIT\b/i.test(line) || /RITIRATO/i.test(line);
+    var m=line.match(/^(?:P\s*)?(\d{1,2})[\s\.\-\):]+(.+)$/i);
+    if(!m) continue;
+    var pos=parseInt(m[1],10); if(pos<1||pos>30) continue;
+    var name=m[2].trim().replace(/@/g,'').replace(/\bRIT\b/gi,'').replace(/RITIRATO/gi,'').trim().replace(/\s*\+.*$/,'').replace(/\s+\d+\s*$/,'').replace(/\s{2,}.*$/,'').trim();
+    name=name.replace(/\s+\d+[:.]\d+.*$/,'').trim();
+    if(name.length<2) continue;
+    out[pos]=name; if(isRit) rit[pos]=true;
+  }
+  // PASSO 2: se ha letto pochi, cerca i nomi che conosci già nel testo, in ordine di apparizione
+  // Così legge anche se il numero è storto o su riga diversa
+  var found=0; for(var p=1;p<=30;p++){ if(out[p]) found++; }
+  if(found<10){
+    var list2=data[fotoCamp]||[];
+    var txtNorm=String(text||'').toUpperCase();
+    // Trova ogni pilota conosciuto dove appare nel testo
+    var hits=[];
+    for(var j=0;j<list2.length;j++){
+      var cand=[list2[j].n, list2[j].c];
+      for(var k=0;k<cand.length;k++){
+        var cn=String(cand[k]||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+        if(cn.length<4) continue;
+        var idx2=txtNorm.replace(/[^A-Z0-9]/g,'').indexOf(cn);
+        // Cerca anche con spazi: più semplice, cerca nome con spazi nel testo originale
+        var idx3=txtNorm.indexOf(String(cand[k]||'').toUpperCase());
+        var at = idx3!==-1 ? idx3 : (idx2!==-1 ? idx2 : -1);
+        if(at!==-1){ hits.push({at:at, pilot:list2[j]}); break; }
+      }
+    }
+    hits.sort(function(a,b){return a.at-b.at;});
+    // Assegna i trovati alle posizioni libere, in ordine
+    var used={}; for(var pp=1;pp<=30;pp++){ if(out[pp]) used[pp]=true; }
+    var nextPos=1;
+    for(var h=0;h<hits.length;h++){
+      while(nextPos<=30 && used[nextPos]) nextPos++;
+      if(nextPos>30) break;
+      // Se questa posizione è già presa dal passo 1, salta
+      if(out[nextPos]) { nextPos++; continue; }
+      // Non duplicare lo stesso pilota
+      var dup=false; for(var q=1;q<=30;q++){ if(out[q]===hits[h].pilot.n) dup=true; }
+      if(dup) continue;
+      out[nextPos]=hits[h].pilot.n;
+      // RIT? guarda se vicino al nome nel testo c'è RIT
+      var seg=txtNorm.substring(Math.max(0,hits[h].at-5), hits[h].at+40);
+      if(/RIT/.test(seg)) rit[nextPos]=true;
+      used[nextPos]=true; nextPos++;
+    }
+  }
+  out._rit=rit;
+  return out;
+}
+function fotoLoadPhoto(e){
+  var f=e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(x){
+    fotoPhoto=x.target.result;
+    fotoRows=[];
+    for(var i=0;i<fotoNPiloti;i++){ fotoRows.push({pos:i+1,pilot:'',team:'',pts:ptsForPos(i+1),penSec:0,penPts:0,newPos:i+1,rit:false}); }
+    render();
+    var st=document.getElementById('fotoOCRStatus');
+    if(st){ st.textContent='LETTURA FOTO IN CORSO... aspetta, leggo i nomi'; st.style.display='block'; }
+    try{
+      if(typeof Tesseract==='undefined'){ if(st) st.textContent='Lettore non caricato, scegli i piloti a mano'; return; }
+      Tesseract.recognize(fotoPhoto,'eng',{tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .-_'}).then(function(res){
+        var parsed=fotoParseOCR(res.data.text||'');
+        var trovati=0;
+        for(var pos=1;pos<=fotoNPiloti;pos++){
+          var ocrName=parsed[pos]; if(!ocrName) continue;
+          var pil=fotoFindPilot(ocrName);
+          // Non duplicare mai lo stesso pilota (es EKL_TRANE due volte)
+          if(pil){
+            var _dup=false;
+            for(var _di=0;_di<pos-1;_di++){ if(fotoRows[_di] && fotoRows[_di].pilot===pil.n) _dup=true; }
+            if(_dup) pil=null;
+          }
+          if(pil){
+            fotoRows[pos-1].pilot=pil.n;
+            fotoRows[pos-1].team=pil.t;
+            trovati++;
+          } else {
+            fotoRows[pos-1].pilot=ocrName;
+            fotoRows[pos-1].team='';
+          }
+          // RIT: se esce RIT, punti 0, e resta segnato RIT
+          if(parsed._rit && parsed._rit[pos]){
+            fotoRows[pos-1].rit=true;
+            fotoRows[pos-1].pts=0;
+          } else {
+            fotoRows[pos-1].rit=false;
+            // Punti SEMPRE dalla tua tabella personalizzata (ptsTable)
+            fotoRows[pos-1].pts=ptsForPos(fotoRows[pos-1].newPos);
+          }
+        }
+        render();
+        var st2=document.getElementById('fotoOCRStatus');
+        if(st2){ st2.textContent='LETTURA FATTA - trovati '+trovati+' su '+fotoNPiloti+'. CONTROLLA i nomi, correggi se serve, poi premi CONFIRM. Punti dalla TUA tabella personalizzata.'; }
+      }).catch(function(err){
+        var st3=document.getElementById('fotoOCRStatus'); if(st3) st3.textContent='Lettura non riuscita, scegli i piloti a mano';
+      });
+    }catch(err){ var st4=document.getElementById('fotoOCRStatus'); if(st4) st4.textContent='Lettura non riuscita, scegli i piloti a mano'; }
+  };
+  r.readAsDataURL(f);
+}
 function fotoChangePilot(i,v){fotoRows[i].pilot=v;var p=null;for(var j=0;j<data[fotoCamp].length;j++){if(data[fotoCamp][j].n===v||data[fotoCamp][j].c===v||data[fotoCamp][j].id===v)p=data[fotoCamp][j];}if(p){fotoRows[i].team=p.t;}render();}
 function fotoChangeTeam(i,v){fotoRows[i].team=v;}
 function fotoChangePts(i,v){fotoRows[i].pts=parseInt(v)||0;}
+function fotoToggleRit(i,checked){ fotoRows[i].rit=!!checked; if(fotoRows[i].rit){ fotoRows[i].pts=0; } else { fotoRows[i].pts=ptsForPos(fotoRows[i].newPos)-(fotoRows[i].penPts||0); } render(); }
 function fotoChangePenSec(i,v){fotoRows[i].penSec=parseInt(v)||0;if(fotoRows[i].penSec>0){fotoRows[i].newPos=Math.min(fotoNPiloti,fotoRows[i].pos+1);}else{fotoRows[i].newPos=fotoRows[i].pos;}fotoRows[i].pts=ptsForPos(fotoRows[i].newPos)- (fotoRows[i].penPts||0);render();}
 function fotoChangePenPts(i,v){fotoRows[i].penPts=parseInt(v)||0;fotoRows[i].pts=ptsForPos(fotoRows[i].newPos)-(fotoRows[i].penPts||0);}
 function fotoChangeNewPos(i,v){fotoRows[i].newPos=parseInt(v)||fotoRows[i].pos;fotoRows[i].pts=ptsForPos(fotoRows[i].newPos)-(fotoRows[i].penPts||0);render();}
@@ -387,20 +564,25 @@ function fotoConfirm(){
   // se sovrascrivi, togli i punti vecchi di quel GP dal totale
   if(exists){
     var old=gpResults[fotoCamp][fotoGP];
-    for(var o=0;o<old.length;o++){ for(var d=0;d<data[fotoCamp].length;d++){ if(data[fotoCamp][d].n===old[o].pilot || data[fotoCamp][d].id===old[o].pilotId){ data[fotoCamp][d].p=Math.max(0,(data[fotoCamp][d].p||0)-(old[o].pts||0)); } } }
+    for(var o=0;o<old.length;o++){
+      if(old[o].onlyTeam && old[o].team){ if(typeof teamExtraPts==='undefined')teamExtraPts={F1MP:{},F2MP:{}};if(!teamExtraPts[fotoCamp])teamExtraPts[fotoCamp]={}; teamExtraPts[fotoCamp][old[o].team]=Math.max(0,(teamExtraPts[fotoCamp][old[o].team]||0)-(old[o].pts||0)); }
+      else { for(var d=0;d<data[fotoCamp].length;d++){ if(data[fotoCamp][d].n===old[o].pilot || data[fotoCamp][d].id===old[o].pilotId){ data[fotoCamp][d].p=Math.max(0,(data[fotoCamp][d].p||0)-(old[o].pts||0)); } } }
+    }
   }
   var rows=[];
   for(var i=0;i<fotoRows.length;i++){
     var r=fotoRows[i]; if(!r.pilot)continue;
     var pd=null; for(var j=0;j<data[fotoCamp].length;j++){ if(data[fotoCamp][j].n===r.pilot||data[fotoCamp][j].c===r.pilot||data[fotoCamp][j].id===r.pilot) pd=data[fotoCamp][j]; }
-    var pts = ptsForPos(r.newPos) - (r.penPts||0); if(pts<0)pts=0;
-    rows.push({pos:r.pos,newPos:r.newPos,pilot:r.pilot,pilotId:pd?pd.id:r.pilot,team:r.team||(pd?pd.t:''),pts:pts,penSec:r.penSec||0,penPts:r.penPts||0});
+    var pts = r.rit ? 0 : (ptsForPos(r.newPos) - (r.penPts||0)); if(pts<0)pts=0;
+    var _team = r.team||(pd?pd.t:'');
+    rows.push({pos:r.pos,newPos:r.newPos,pilot:r.pilot,pilotId:pd?pd.id:('SOLO_TEAM_'+r.pilot),team:_team,pts:pts,penSec:r.penSec||0,penPts:r.penPts||0,rit:!!r.rit,onlyTeam:!pd});
     if(pd){ pd.p=(pd.p||0)+pts; if(r.team) pd.t=r.team; }
+    else if(_team && !r.rit){ if(typeof teamExtraPts==='undefined')teamExtraPts={F1MP:{},F2MP:{}};if(!teamExtraPts[fotoCamp])teamExtraPts[fotoCamp]={}; teamExtraPts[fotoCamp][_team]=(teamExtraPts[fotoCamp][_team]||0)+pts; }
   }
   if(!gpResults[fotoCamp])gpResults[fotoCamp]={};
   gpResults[fotoCamp][fotoGP]=rows;
   saveFotoData(); AO=''; viewGP=fotoGP; render();
-  alert('GP '+fotoGP+' salvato! Punti aggiunti. Ora vedi la classifica di quel GP. Per il totale, scegli GENERALE.');
+  var _solo=rows.filter(function(r){return r.onlyTeam;}); alert('GP '+fotoGP+' salvato! Punti aggiunti. Ora vedi la classifica di quel GP. Per il totale, scegli GENERALE.'+(_solo.length?'\nPiloti NON in lista (solo punti scuderia, li aggiungi tu dopo): '+_solo.map(function(r){return r.pilot+' -> '+r.team+' +'+r.pts;}).join(', '):''));
 }
 function setViewGP(v){viewGP=v;render();}
 function gpFotoOptions(){
@@ -563,8 +745,8 @@ list.sort(function(a,b){return b.p-a.p});
 document.getElementById('pPiloti').style.display=tab=='Piloti'?'block':'none';document.getElementById('pCostr').style.display=tab=='Costr'?'block':'none';document.getElementById('pPen').style.display=tab=='Pen'?'block':'none';document.getElementById('pAdmin').style.display=tab=='Admin'?'block':'none';
 var h='<h2>CLASSIFICA PILOTI - '+seasonYear+'</h2><div style="display:flex;gap:8px;align-items:center;margin:6px 0 10px"><label style="font-size:12px;font-weight:800">VEDI:</label><select onchange="setViewGP(this.value)" style="padding:8px;border-radius:10px;font-weight:800">'+gpFotoOptions()+'</select>'+(viewGP!=='GENERALE'?'<span style="font-size:12px;font-weight:800;color:#FFD700">GP '+viewGP+' - Distacco dal leader di quel GP</span>':'<span style="font-size:12px;opacity:.7">Distacco dal leader totale</span>')+'</div>';var _uniPil=uniformSize(list.map(function(x){return x.n}));var _leaderPil=list.length?list[0].p:0;for(var i=0;i<list.length;i++){var p=list[i];var col=teamCol(p);var _gapLeader=(i==0)?'LEADER':('-'+(_leaderPil-p.p));var _gapAvanti=(i==0)?'':('-'+(list[i-1].p-p.p));var _gapHtml='<span style="font-size:11px;font-weight:900;line-height:1.1;margin-top:2px;display:block;color:'+((i==0)?col:'#FF2D2D')+'">'+_gapLeader+'</span>'+(_gapAvanti?'<span style="font-size:11px;font-weight:900;line-height:1.1;color:#00E676;display:block">'+_gapAvanti+'</span>':'');h+='<div class="row" style="'+grad(col)+'"><div class="pos" style="'+posColor(col)+'">'+(i+1)+'</div>'+miniLogo(p.t,col)+ava(p)+'<div class="bigName" style="'+_uniPil+';'+nameColor(col,pilotNameCol(p))+';margin-left:'+(pilotShift[p.n]||0)+'px'+'">'+p.n+'</div><div class="pts" style="'+ptsColor(col)+'"><b>'+p.p+'</b><span>PTS</span>'+_gapHtml+'</div></div>'}
 document.getElementById('pPiloti').innerHTML=h;
-var ct={};for(var j=0;j<list.length;j++){var pp=list[j];if(!ct[pp.t])ct[pp.t]=0;ct[pp.t]+=pp.p}var keys=Object.keys(ct);keys.sort(function(a,b){return ct[b]-ct[a]});
-var hc='<h2>CLASSIFICA COSTRUTTORI - '+seasonYear+'</h2>';var _mxCostr=0;for(var _mi=0;_mi<keys.length;_mi++){var _ln=String(teamNameOf(keys[_mi])||'').length;if(_ln>_mxCostr)_mxCostr=_ln;}var _uniCostr='font-size:'+teamNameSize+'px;white-space:normal;line-height:1.1';for(var k=0;k<keys.length;k++){var t=keys[k];var col=tC[t]||'#888888';var tn2=teamNameOf(t);var md=(tMode&&tMode[t])?tMode[t]:'logo';var _leaderCostr=keys.length?ct[keys[0]]:0;hc+='<div class="cardCostr" style="'+gradCard(col)+'">'+'<div class="teambox"><div class="posCostr" style="'+posColor(col)+'">'+(k+1)+'</div>'+tbx(t,col)+((md=='car')?((tCar&&tCar[t])?'<img class="carPhotoCenter" src="'+tCar[t]+'">':'<div class="mut" style="flex:1;text-align:center">Nessuna foto - mettila in ADMIN</div>'):'<div class="bigName" '+(adminOK?'tabindex="0" onclick="this.focus()" onkeydown="return shiftKey(event,\'team\',\''+t+'\',this)" title="Admin: clicca qui e premi SPAZIO per spostare a destra, CANC per tornare"':'')+' style="'+_uniCostr+';'+nameColor(col,teamNameCol(t))+';margin-left:'+(teamShift[t]||0)+'px">'+tn2+'</div>')+'<div class="pts" style="'+ptsColor(col)+'"><b>'+ct[t]+'</b><span>PTS</span>'+(k==0?'<span style="font-size:11px;font-weight:900;line-height:1.1;margin-top:2px;display:block;color:'+col+'">LEADER</span>':'<span style="font-size:11px;font-weight:900;line-height:1.1;margin-top:2px;display:block;color:#FF2D2D">-'+(_leaderCostr-ct[t])+'</span><span style="font-size:11px;font-weight:900;line-height:1.1;color:#00E676;display:block">-'+(ct[keys[k-1]]-ct[t])+'</span>')+'</div></div></div>'}document.getElementById('pCostr').innerHTML=hc;
+var ct={};var _tot=data[camp]||[];for(var j=0;j<_tot.length;j++){var pp=_tot[j];if(!pp.t)continue;if(!ct[pp.t])ct[pp.t]=0;ct[pp.t]+=pp.p||0}var _ex2=((typeof teamExtraPts!=='undefined'&&teamExtraPts)?(teamExtraPts[camp]||{}):{});for(var _ek2 in _ex2){if(!ct[_ek2])ct[_ek2]=0;ct[_ek2]+=_ex2[_ek2]}var keys=Object.keys(ct);keys.sort(function(a,b){return ct[b]-ct[a]});
+var hc='<h2>CLASSIFICA COSTRUTTORI - '+seasonYear+'</h2>';if(!keys.length){hc+='<div class="card" style="text-align:center"><div class="mut">Nessuna scuderia con punti - controlla PILOTI e GENERALE</div></div>';}var _mxCostr=0;for(var _mi=0;_mi<keys.length;_mi++){var _ln=String(teamNameOf(keys[_mi])||'').length;if(_ln>_mxCostr)_mxCostr=_ln;}var _uniCostr='font-size:'+teamNameSize+'px;white-space:normal;line-height:1.1';for(var k=0;k<keys.length;k++){var t=keys[k];var col=tC[t]||'#888888';var tn2=teamNameOf(t);var md=(tMode&&tMode[t])?tMode[t]:'logo';var _leaderCostr=keys.length?ct[keys[0]]:0;hc+='<div class="cardCostr" style="'+gradCard(col)+'">'+'<div class="teambox"><div class="posCostr" style="'+posColor(col)+'">'+(k+1)+'</div>'+tbx(t,col)+((md=='car')?((tCar&&tCar[t])?'<img class="carPhotoCenter" src="'+tCar[t]+'">':'<div class="mut" style="flex:1;text-align:center">Nessuna foto - mettila in ADMIN</div>'):'<div class="bigName" '+(adminOK?'tabindex="0" onclick="this.focus()" onkeydown="return shiftKey(event,\'team\',\''+t+'\',this)" title="Admin: clicca qui e premi SPAZIO per spostare a destra, CANC per tornare"':'')+' style="'+_uniCostr+';'+nameColor(col,teamNameCol(t))+';margin-left:'+(teamShift[t]||0)+'px">'+tn2+'</div>')+'<div class="pts" style="'+ptsColor(col)+'"><b>'+ct[t]+'</b><span>PTS</span>'+(k==0?'<span style="font-size:11px;font-weight:900;line-height:1.1;margin-top:2px;display:block;color:'+col+'">LEADER</span>':'<span style="font-size:11px;font-weight:900;line-height:1.1;margin-top:2px;display:block;color:#FF2D2D">-'+(_leaderCostr-ct[t])+'</span><span style="font-size:11px;font-weight:900;line-height:1.1;color:#00E676;display:block">-'+(ct[keys[k-1]]-ct[t])+'</span>')+'</div></div></div>'}document.getElementById('pCostr').innerHTML=hc;
 var hp='';
 if(showResp){
 hp+='<h2>RESPONSI - '+camp+' - '+seasonYear+'</h2>';
@@ -578,7 +760,7 @@ for(var ri2=0;ri2<rr.length;ri2++){var R=rr[ri2];var ri=rrIdx[ri2];if(adminOK){h
 if(adminOK){hp+='<button class="btn" style="background:#00E676;color:#000;font-size:17px;padding:16px" onclick="sbSave(true)">\uD83D\uDCBE SALVA RESPONSI SU SUPABASE - i piloti li vedono subito</button>';}hp+='<button class="tendina" onclick="backResp()">\u2B05 TORNA A PENALITA</button>';
 }else{
 hp+='<h2>PENALITA - '+seasonYear+'</h2><div class="mut" style="margin-bottom:8px">In penalità: foto + logo + nome, stessa sfumatura dei banner piloti, stessa misura per tutti.</div><button class="tendina" onclick="openResp()">\uD83D\uDCC4 RESPONSI - '+camp+'</button><div class="card"><div class="mut">Solo gli admin possono modificare le penalita - gli utenti possono solo guardare</div></div><div class="card" style="overflow-x:auto;padding:6px"><table style="font-size:11px;table-layout:auto;width:max-content"><tr><th style="padding:6px 4px;min-width:230px">PILOTA</th>';for(var g=0;g<gps.length;g++)hp+='<th style="min-width:56px;padding:6px 4px"><span class="flag">'+gps[g].f+'</span>'+gps[g].c+'</th>';hp+='</tr>';
-var _uniPen='font-size:'+penNameSize+'px;white-space:nowrap;line-height:1.1';for(var r=0;r<list.length;r++){var pr=list[r];var _ph=pr.ph?'<div style="width:40px;height:40px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid '+teamCol(pr)+'"><img src="'+pr.ph+'" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%"></div>':'<div style="width:40px;height:40px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;flex-shrink:0;border:2px solid '+teamCol(pr)+'">'+(pr.c||'').substring(0,2)+'</div>';var _lg=tL[pr.t]?'<img src="'+tL[pr.t]+'" style="width:68px;height:56px;object-fit:contain;flex-shrink:0">':'<div style="width:68px;height:56px;flex-shrink:0"></div>';hp+='<tr style="height:64px"><td style="text-align:left;padding:6px 4px;border-radius:12px;height:64px;'+grad(teamCol(pr))+'"><div style="display:flex;align-items:center;gap:8px;width:230px">'+_lg+_ph+'<div class="bigName penName" style="font-weight:900;line-height:1.1;flex:1;text-align:center;'+_uniPen+'">'+(pr.n||'')+'</div></div></td>';for(var gg=0;gg<gps.length;gg++){var key=pid(pr)+'_'+gps[gg].c;var v=pen[key];if(!v)v=pen[pr.c+'_'+gps[gg].c];var hh='';if(v){if(v.s)hh+='<span class="pill" style="font-size:9px;padding:2px 5px;white-space:nowrap">+'+v.s+'s</span>';if(v.g)hh+='<span class="pill g" style="font-size:9px;padding:2px 5px;white-space:nowrap">-'+v.g+'</span>';if(cnt(v.rp))hh+='<span class="pill rp" style="font-size:9px;padding:2px 5px;white-space:nowrap">RP x'+cnt(v.rp)+'</span>';if(cnt(v.nq))hh+='<span class="pill nq" style="font-size:9px;padding:2px 5px;white-space:nowrap">NO Q x'+cnt(v.nq)+'</span>';if(cnt(v.wr))hh+='<span class="pill wr" style="font-size:9px;padding:2px 5px;white-space:nowrap">WR x'+cnt(v.wr)+'</span>';if(cnt(v.nv))hh+='<span class="pill nv" style="font-size:9px;padding:2px 5px;white-space:nowrap">NV x'+cnt(v.nv)+'</span>'}if(!hh)hh='<span class="mut">-</span>';hp+='<td class="cell" style="height:64px;vertical-align:middle;padding:4px;white-space:nowrap" onclick="selPen(\''+key+'\')"><div style="display:flex;flex-wrap:nowrap;gap:3px;justify-content:center;align-items:center;white-space:nowrap">'+hh+'</div></td>'}hp+='</tr>'}hp+='</table><div class="mut">Scorri a destra per vedere tutte le piste</div></div>';
+var _uniPen='font-size:'+penNameSize+'px;white-space:nowrap;line-height:1.1';for(var r=0;r<list.length;r++){var pr=list[r];var _ph=pr.ph?'<div style="width:40px;height:40px;border-radius:50%;overflow:hidden;flex-shrink:0;border:2px solid '+teamCol(pr)+'"><img src="'+pr.ph+'" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%"></div>':'<div style="width:40px;height:40px;border-radius:50%;background:#222;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;flex-shrink:0;border:2px solid '+teamCol(pr)+'">'+(pr.c||'').substring(0,2)+'</div>';var _lg=tL[pr.t]?'<img src="'+tL[pr.t]+'" style="width:68px;height:56px;object-fit:contain;flex-shrink:0">':'<div style="width:68px;height:56px;flex-shrink:0"></div>';hp+='<tr style="height:64px"><td style="text-align:left;padding:6px 4px;border-radius:12px;height:64px;'+grad(teamCol(pr))+'"><div style="display:flex;align-items:center;gap:8px;width:230px">'+_lg+_ph+'<div class="bigName penName" style="font-weight:900;line-height:1.1;flex:1;text-align:center;'+_uniPen+';'+nameColor(teamCol(pr), teamNameCol(pr.t))+'">'+(pr.n||'')+'</div></div></td>';for(var gg=0;gg<gps.length;gg++){var key=pid(pr)+'_'+gps[gg].c;var v=pen[key];if(!v)v=pen[pr.c+'_'+gps[gg].c];var hh='';if(v){if(v.s)hh+='<span class="pill" style="font-size:9px;padding:2px 5px;white-space:nowrap">+'+v.s+'s</span>';if(v.g)hh+='<span class="pill g" style="font-size:9px;padding:2px 5px;white-space:nowrap">-'+v.g+'</span>';if(cnt(v.rp))hh+='<span class="pill rp" style="font-size:9px;padding:2px 5px;white-space:nowrap">RP x'+cnt(v.rp)+'</span>';if(cnt(v.nq))hh+='<span class="pill nq" style="font-size:9px;padding:2px 5px;white-space:nowrap">NO Q x'+cnt(v.nq)+'</span>';if(cnt(v.wr))hh+='<span class="pill wr" style="font-size:9px;padding:2px 5px;white-space:nowrap">WR x'+cnt(v.wr)+'</span>';if(cnt(v.nv))hh+='<span class="pill nv" style="font-size:9px;padding:2px 5px;white-space:nowrap">NV x'+cnt(v.nv)+'</span>'}if(!hh)hh='<span class="mut">-</span>';hp+='<td class="cell" style="height:64px;vertical-align:middle;padding:4px;white-space:nowrap" onclick="selPen(\''+key+'\')"><div style="display:flex;flex-wrap:nowrap;gap:3px;justify-content:center;align-items:center;white-space:nowrap">'+hh+'</div></td>'}hp+='</tr>'}hp+='</table><div class="mut">Scorri a destra per vedere tutte le piste</div></div>';
 hp+='<button class="tendina" onclick="openResp()">\uD83D\uDCC4 RESPONSI - '+camp+' ></button>';
 hp+='<div class="card"><h2 style="margin-top:0">LEGGENDA PENALITA</h2>';
 hp+='<div class="legRow"><span class="pill">+1s</span><b>+1 secondo</b><span class="mut">- ogni tocco +1s</span></div>';
@@ -599,7 +781,7 @@ document.getElementById('pAdmin').innerHTML=ha;
 ha+='<div class="card" style="text-align:center"><b>Ciao '+curAdmin+'</b> '+(isCreator()?'\uD83D\uDC51 CREATORE - CONTROLLO TOTALE':'\uD83D\uDEE1\uFE0F ADMIN')+'</div>';
 
 if(isCreator()){ha+='<button class="tendina" onclick="tog(\'admins\')">\uD83D\uDC51 GESTISCI ADMIN - SOLO NELLIX82 - '+admins.length+'</button>';if(AO=='admins'){ha+='<div class="card"><div class="mut">Solo tu puoi aggiungere / rimuovere admin. Gli altri admin non vedono questo tasto.</div><label class="mut">NOME NUOVO ADMIN</label><input placeholder="Nome admin" value="'+newAdminName+'" oninput="newAdminName=this.value"><label class="mut">PASSWORD NUOVO ADMIN</label><input placeholder="Password" value="'+newAdminPass+'" oninput="newAdminPass=this.value"><button class="btn" onclick="addAdmin()">+ AGGIUNGI ADMIN</button>';for(var ai2=0;ai2<admins.length;ai2++){var ad=admins[ai2];ha+='<div class="card"><b>'+ad.n+'</b> '+(ad.creator?'\uD83D\uDC51 CREATORE - non si puo rimuovere':'\uD83D\uDEE1\uFE0F ADMIN');if(!ad.creator)ha+='<button class="btn del" onclick="delAdmin('+ai2+')">RIMUOVI ADMIN '+ad.n+'</button>';ha+='</div>'}ha+='</div>'}}
-ha+='<button class="tendina" onclick="tog(\'foto\')" >📸 FOTO CLASSIFICA - AUTOMATICA</button>';if(AO=='foto'){ha+='<div class="card"><div class="mut">1) Scegli categoria e GP. 2) Carica la foto della classifica. 3) Controlla piloti / team / punti, metti penalità secondi se ci sono. 4) CONFIRM. I punti vanno in totale + si salvano per quel GP.</div><label class="mut">CATEGORIA</label><div style="display:flex;gap:8px"><button class="btn" style="flex:1;background:'+(fotoCamp=='F1MP'?'#FF1A1A':'#333')+'" onclick="fotoCamp=\'F1MP\';render()">F1MP</button><button class="btn" style="flex:1;background:'+(fotoCamp=='F2MP'?'#FF1A1A':'#333')+'" onclick="fotoCamp=\'F2MP\';render()">F2MP</button></div><label class="mut">GP - scegli prima di caricare la foto</label><select onchange="fotoSetGP(this.value)" style="width:100%;padding:10px;border-radius:10px;font-weight:800"><option value="">-- SCEGLI GP --</option>'+gpOptions(fotoGP)+'</select>'+(fotoGP&&gpResults[fotoCamp]&&gpResults[fotoCamp][fotoGP]?'<div style="background:#FF5252;color:#fff;padding:8px;border-radius:10px;font-weight:800;margin-top:6px">⚠️ Questo GP esiste gia. Se fai CONFIRM ti chiede SOVRASCRIVERE?</div>':'')+'<label class="mut">QUANTI PILOTI IN FOTO? (se non sono 22, cambia qui)</label><select onchange="fotoSetN(this.value)" style="width:100%;padding:10px;border-radius:10px;font-weight:800"><option value="20"'+(fotoNPiloti==20?' selected':'')+'>20 piloti</option><option value="22"'+(fotoNPiloti==22?' selected':'')+'>22 piloti</option><option value="30"'+(fotoNPiloti==30?' selected':'')+'>30 piloti</option></select><label class="mut">FOTO CLASSIFICA</label><input type="file" accept="image/*" onchange="fotoLoadPhoto(event)">'+(fotoPhoto?'<img src="'+fotoPhoto+'" style="width:100%;border-radius:12px;margin:8px 0">':'<div class="mut">Nessuna foto ancora. Carica la foto, poi controlla sotto.</div>')+'</div>';if(fotoRows.length){ha+='<div class="card"><b>CONTROLLA PRIMA DI CONFIRM</b><div class="mut">Pilota = scegli il pilota giusto se il nome è troncato. Team = si mette da solo, puoi cambiarlo. Penalità secondi = se metti +5s, la posizione nuova diventa +1 e i punti si ricalcolano da soli. Penalità punti = la togli tu a mano dai punti.</div>';for(var fr=0;fr<fotoRows.length;fr++){var frow=fotoRows[fr];ha+='<div style="background:#222;border-radius:12px;padding:10px;margin:8px 0"><b>'+(fr+1)+'° - Pos. originale '+frow.pos+'</b><label class="mut">PILOTA</label><select onchange="fotoChangePilot('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px"><option value="">-- scegli pilota --</option>';for(var fp=0;fp<data[fotoCamp].length;fp++){ha+='<option value="'+data[fotoCamp][fp].n+'"'+(frow.pilot==data[fotoCamp][fp].n?' selected':'')+'>'+data[fotoCamp][fp].n+' - '+data[fotoCamp][fp].c+'</option>';}ha+='</select><label class="mut">TEAM</label><select onchange="fotoChangeTeam('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px"><option value="">-- team --</option>';for(var ft in teams){ha+='<option value="'+ft+'"'+(frow.team==ft?' selected':'')+'>'+(teams[ft]||ft)+'</option>';}ha+='</select><div style="display:flex;gap:6px"><div style="flex:1"><label class="mut">PENALITÀ SECONDI</label><input type="number" value="'+(frow.penSec||0)+'" onchange="fotoChangePenSec('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px"></div><div style="flex:1"><label class="mut">NUOVA POS. DOPO PEN.</label><input type="number" value="'+(frow.newPos||frow.pos)+'" onchange="fotoChangeNewPos('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px"></div></div><div style="display:flex;gap:6px"><div style="flex:1"><label class="mut">PENALITÀ PUNTI (a mano)</label><input type="number" value="'+(frow.penPts||0)+'" onchange="fotoChangePenPts('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px"></div><div style="flex:1"><label class="mut">PUNTI</label><input type="number" value="'+(frow.pts||0)+'" onchange="fotoChangePts('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px;font-weight:900"></div></div></div>';}ha+='<button class="btn" style="background:#00E676;color:#000;font-size:18px;padding:16px" onclick="fotoConfirm()">✓ CONFIRM - SALVA GP '+ (fotoGP||'') +'</button><div class="mut">Se quel GP esiste già, ti chiede SOVRASCRIVERE? Se dici sì, toglie i punti vecchi di quel GP e mette i nuovi.</div></div>';}}
+ha+='<button class="tendina" onclick="tog(\'foto\')" >📸 FOTO CLASSIFICA - AUTOMATICA</button>';if(AO=='foto'){ha+='<div class="card"><div class="mut">1) Scegli categoria e GP. 2) Carica la foto della classifica. 3) Controlla piloti / team / punti, metti penalità secondi se ci sono. 4) CONFIRM. I punti vanno in totale + si salvano per quel GP.</div><label class="mut">CATEGORIA</label><div style="display:flex;gap:8px"><button class="btn" style="flex:1;background:'+(fotoCamp=='F1MP'?'#FF1A1A':'#333')+'" onclick="fotoCamp=\'F1MP\';render()">F1MP</button><button class="btn" style="flex:1;background:'+(fotoCamp=='F2MP'?'#FF1A1A':'#333')+'" onclick="fotoCamp=\'F2MP\';render()">F2MP</button></div><label class="mut">GP - scegli prima di caricare la foto</label><select onchange="fotoSetGP(this.value)" style="width:100%;padding:10px;border-radius:10px;font-weight:800"><option value="">-- SCEGLI GP --</option>'+gpOptions(fotoGP)+'</select>'+(fotoGP&&gpResults[fotoCamp]&&gpResults[fotoCamp][fotoGP]?'<div style="background:#FF5252;color:#fff;padding:8px;border-radius:10px;font-weight:800;margin-top:6px">⚠️ Questo GP esiste gia. Se fai CONFIRM ti chiede SOVRASCRIVERE?</div>':'')+'<label class="mut">QUANTI PILOTI IN FOTO? (se non sono 22, cambia qui)</label><input type="number" min="2" max="30" value="'+fotoNPiloti+'" onchange="fotoSetN(this.value)" style="width:100%;padding:10px;border-radius:10px;font-weight:900"><div class="mut">Scegli quanti piloti vuoi: 2 - 30. Es: 10, 15, 20, 22.</div><div style="display:flex;gap:6px"><button class="btn" style="background:#00E676;color:#000" onclick="fotoCreaGriglia()">+ CREA GRIGLIA VUOTA - '+fotoNPiloti+' PILOTI</button><button class="btn del" onclick="fotoDelGP()">🗑 CANCELLA CLASSIFICA DI QUESTO GP</button></div><label class="mut">FOTO CLASSIFICA</label><input type="file" accept="image/*" onchange="fotoLoadPhoto(event)"><div id="fotoOCRStatus" style="display:none;background:#FFD500;color:#000;padding:10px;border-radius:10px;font-weight:900;margin-top:8px;text-align:center"></div>'+(fotoPhoto?'<img src="'+fotoPhoto+'" style="width:100%;border-radius:12px;margin:8px 0">':'<div class="mut">Nessuna foto ancora. Carica la foto, poi controlla sotto.</div>')+'</div>';if(fotoRows.length){ha+='<div class="card"><b>CONTROLLA PRIMA DI CONFIRM</b><div class="mut">Pilota = scegli il pilota giusto se il nome è troncato. Team = si mette da solo, puoi cambiarlo. Penalità secondi = se metti +5s, la posizione nuova diventa +1 e i punti si ricalcolano da soli. Penalità punti = la togli tu a mano dai punti.</div>';for(var fr=0;fr<fotoRows.length;fr++){var frow=fotoRows[fr];ha+='<div style="background:#222;border-radius:12px;padding:10px;margin:8px 0"><b>'+(fr+1)+'° - Pos. originale '+frow.pos+'</b><label class="mut">PILOTA</label><select onchange="fotoChangePilot('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px"><option value="">-- scegli pilota --</option>';for(var fp=0;fp<data[fotoCamp].length;fp++){ha+='<option value="'+data[fotoCamp][fp].n+'"'+(frow.pilot==data[fotoCamp][fp].n?' selected':'')+'>'+data[fotoCamp][fp].n+' - '+data[fotoCamp][fp].c+'</option>';}ha+='</select><label class="mut">TEAM</label><select onchange="fotoChangeTeam('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px"><option value="">-- team --</option>';for(var ft in teams){ha+='<option value="'+ft+'"'+(frow.team==ft?' selected':'')+'>'+(teams[ft]||ft)+'</option>';}ha+='</select><div style="display:flex;gap:6px"><div style="flex:1"><label class="mut">PENALITÀ SECONDI</label><input type="number" value="'+(frow.penSec||0)+'" onchange="fotoChangePenSec('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px"></div><div style="flex:1"><label class="mut">NUOVA POS. DOPO PEN.</label><input type="number" value="'+(frow.newPos||frow.pos)+'" onchange="fotoChangeNewPos('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px"></div></div><div style="display:flex;gap:6px"><div style="flex:1"><label class="mut">PENALITÀ PUNTI (a mano)</label><input type="number" value="'+(frow.penPts||0)+'" onchange="fotoChangePenPts('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px"></div><div style="flex:1"><label class="mut">PUNTI</label><input type="number" value="'+(frow.pts||0)+'" onchange="fotoChangePts('+fr+',this.value)" style="width:100%;padding:8px;border-radius:8px;font-weight:900"></div><label style="display:flex;gap:8px;align-items:center;background:#FF5252;color:#fff;padding:8px;border-radius:8px;font-weight:900;margin-top:8px"><input type="checkbox" onchange="fotoToggleRit('+fr+',this.checked)" style="width:20px;height:20px"'+(frow.rit?' checked':'')+'> RIT - RITIRATO (0 punti)</label></div></div>';}ha+='<button class="btn" style="background:#00E676;color:#000;font-size:18px;padding:16px" onclick="fotoConfirm()">✓ CONFIRM - SALVA GP '+ (fotoGP||'') +'</button><div class="mut">Se quel GP esiste già, ti chiede SOVRASCRIVERE? Se dici sì, toglie i punti vecchi di quel GP e mette i nuovi.</div></div>';}}
 ha+='<button class="tendina" onclick="tog(\'export\')">\uD83D\uDCE4 ESPORTA STAGIONE - UNICA STRINGA + PDF</button>';if(AO=='export'){ha+='<div class="card"><div class="mut">TUTTO IN UN SOLO POSTO - ESPORTA STAGIONE<br><br>PDF = foglio da mandare / stampare<br>STRINGA = per passare la stagione a un altro telefono</div><button class="btn" style="background:#fff;color:#000" onclick="exportPDF()">\uD83D\uDCC4 ESPORTA PDF COMPLETO - STAGIONE '+seasonYear+'</button><button class="btn" onclick="doExport()">\uD83D\uDD17 CREA STRINGA STAGIONE '+seasonYear+'</button><textarea id="expBox" rows="6" placeholder="Qui esce l unica stringa della stagione, oppure incolla qui la stringa ricevuta" oninput="expText=this.value">'+expText+'</textarea>';if(expText)ha+='<div class="mut">Lunghezza stringa: '+expText.length+' caratteri</div>';ha+='<button class="btn" onclick="doCopy()">\uD83D\uDCCB COPIA STRINGA</button><button class="btn" style="background:#FF9F43" onclick="doImport()">\uD83D\uDCE5 CARICA STRINGA</button><button class="btn del" onclick="expText=\'\';render()">PULISCI</button></div>'}
 ha+='<button class="tendina" onclick="tog(\'supabase\')">🔥 SUPABASE REALTIME - CLOUD - '+fbStatus+'</button>';if(AO=='supabase'){ha+='<div class="card"><div class="mut">Cloud Supabase: premi SALVA ORA SU SUPABASE e salvi tutto. Se cambi telefono, premi SYNC SICURO e ritrovi tutto. Se hai appena cambiato una foto, SYNC SICURO la SALVA su Supabase, non la cancella.</div><div id="fbStatus" style="background:#111;padding:10px;border-radius:10px;margin:8px 0;font-size:13px">'+fbStatus+'</div><button class="btn" style="background:#FF9F43" onclick="sbSave(true)">🔥 SALVA ORA SU SUPABASE</button><button class="btn" style="background:#29B6F6" onclick="sbLoad()">🔄 SYNC SICURO - salva se hai foto nuove</button><div class="mut">Foto, loghi, banner e icone: restano salvati su Supabase e li vedono tutti i 40 piloti.</div></div>';}
 ha+='<button class="tendina" onclick="tog(\'pass\')">\uD83D\uDD12 CAMBIA LA MIA PASSWORD - '+curAdmin+'</button>';if(AO=='pass')ha+='<div class="card"><label class="mut">NUOVA PASSWORD PERSONALE</label><input type="text" placeholder="Nuova password" value="'+newPass+'" oninput="newPass=this.value"><button class="btn" onclick="changePass()">SALVA NUOVA PASSWORD</button><div class="mut">Se sei NELLIX82 cambi la password creatore. Se sei un altro admin cambi solo la tua.</div></div>';
