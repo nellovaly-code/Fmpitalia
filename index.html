@@ -70,17 +70,17 @@ input.respLinkIn{background:#2A2A2A;border:1px solid #444;border-radius:10px;pad
 #printView h1{font-size:24px;margin:0;color:#000} #printView h2{font-size:18px;color:#000;border-bottom:2px solid #000;padding-bottom:6px;margin-top:22px} #printView h3{font-size:15px;color:#000;margin:14px 0 6px} #printView table{color:#000;font-size:13px} #printView th,#printView td{border-bottom:1px solid #ddd;color:#000;padding:8px 6px;text-align:left}
 @media print{body{background:#fff;color:#000;padding:0}body *{visibility:hidden}#printView,#printView *{visibility:visible}#printView{display:block;position:absolute;top:0;left:0;right:0}.top,.seasonBanner,.switch,.tabs,#pPiloti,#pCostr,#pPen,#pAdmin,#toast,#overlay,#editor{display:none!important}}
 </style><style id="fmpCenterNames">.row .bigName,.teambox .bigName{position:static !important;transform:none !important;width:auto !important;max-width:none !important;flex:1 1 0 !important;text-align:center !important;display:flex !important;justify-content:center !important;align-items:center !important;margin-left:0 !important;margin-right:0 !important;}.bigName.penName{text-align:center !important;display:flex !important;justify-content:center !important;} .row,.teambox{position:relative;} .row .bigName,.teambox .bigName{flex:1 1 0;} body{padding-bottom:110px;} #pPiloti,#pCostr,#pPen,#pAdmin{padding-bottom:100px;}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script></head><body>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0"></head><body>
 <div id="toast">AGGIUNTO - SALVATO</div><div id="overlay" onclick="sel='';render()"></div><div id="editor"></div>
 <div id="printView"></div>
-<div class="top"><div class="logo" id="logoBox">FMP</div><div style="font-weight:900;font-size:19px;flex:1">FULL MANUAL PLAYERS</div></div>
+<div class="top"><div class="logo" id="logoBox">FMP</div><div style="font-weight:900;font-size:19px;flex:1">FULL MANUAL PLAYERS <span style="font-size:10px;background:#FFD500;color:#000;padding:2px 6px;border-radius:6px">VER 108</span></div></div>
 <div class="seasonBanner"><div><div class="left">STAGIONE • SEASON</div><div class="year" id="seasonYear">2026</div></div><div class="right" id="seasonCamp">F1MP</div></div>
 <div class="switch"><button class="camp" style="background:#FF1A1A;color:#fff" onclick="setCamp('F1MP')" id="b1">F1MP</button><button class="camp" style="background:transparent;color:#aaa" onclick="setCamp('F2MP')" id="b2">F2MP</button></div>
 <div id="pPiloti"></div><div id="pCostr"></div><div id="pPen"></div><div id="pAdmin"></div>
 <div class="tabs"><button onclick="show('Piloti')" id="tPiloti" class="on">PILOTI</button><button onclick="show('Costr')" id="tCostr">COSTR.</button><button onclick="show('Pen')" id="tPen">PENALITA</button><button onclick="show('Admin')" id="tAdmin">ADMIN</button></div>
 <script>
 
-var newTeamColor='#FF1A1A';var camp='F1MP',appLogo='',AO='',tGP='',tT='',tTN='',seasonYear='2026',bLogo1='',bLogo2='';var selPilota=-1,selTeam='';
+var APP_VER='108';var newTeamColor='#FF1A1A';var camp='F1MP',appLogo='',AO='',tGP='',tT='',tTN='',seasonYear='2026',bLogo1='',bLogo2='';var selPilota=-1,selTeam='';
 var penShowNomi=true, penShowLoghi=true;
 var pointsTable=[100,80,60,50,40,30,25,20,15,10,8,6,4,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
 var gpResults={F1MP:{},F2MP:{}};var teamExtraPts={F1MP:{},F2MP:{}};if(typeof carZoom==='undefined')var carZoom={};var fotoGP='',fotoCamp='F1MP',fotoRows=[],fotoPhoto='',fotoNPiloti=22,viewGP='GENERALE';
